@@ -1,0 +1,52 @@
+name: Build SRT Editor
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install PyQt6 pyinstaller
+
+      - name: Build exe
+        run: pyinstaller --onefile --windowed --name "SRT Editor" srt_editor.py
+
+      - name: Upload Windows exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: SRT-Editor-Windows
+          path: dist/SRT Editor.exe
+
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install PyQt6 pyinstaller
+
+      - name: Build app
+        run: pyinstaller --onefile --windowed --name "SRT Editor" srt_editor.py
+
+      - name: Zip the .app
+        run: zip -r "SRT-Editor-Mac.zip" "dist/SRT Editor.app"
+
+      - name: Upload Mac app
+        uses: actions/upload-artifact@v4
+        with:
+          name: SRT-Editor-Mac
+          path: SRT-Editor-Mac.zip
